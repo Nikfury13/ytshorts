@@ -168,10 +168,10 @@ function shot3({ makeStage }) {
       const ap = 1 + 0.12 * Math.sin(t * 9) * (t > 2.7 ? 1 : 0);
       arrow.visible = ak > 0.01;
       arrow.scale.setScalar(ak * ap);
-      arrow.position.set(0.7, Y - 0.3 + 0.18 * (1 - ak), 0.1);
+      arrow.position.set(0.5, Y - 0.34 + 0.18 * (1 - ak), 0.0);
       const k = easeInOut(range(t, 0, 3.28));
       const s = shake(t, 0.6);
-      place(c, [lerp(1.4, 1.2, k) + s[0], lerp(1.12, 1.05, k) + s[1], lerp(2.3, 2.0, k)], [0.32, Y - 0.04, 0.02]);
+      place(c, [lerp(1.4, 1.2, k) + s[0], lerp(1.12, 1.05, k) + s[1], lerp(2.3, 2.0, k)], [0.3, Y - 0.04, 0.02]);
       return { dof: { focus: Math.hypot(lerp(1.15, 0.95, k) - 0.36, lerp(1.75, 1.5, k)), aperture: 0.003, maxblur: 0.008 }, bloom: 0.55 };
     },
   };
