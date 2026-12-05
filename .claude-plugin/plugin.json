@@ -1,0 +1,30 @@
+{
+  "name": "animation-skills",
+  "version": "2.1.0",
+  "description": "Premium animation skills for YouTube Shorts: cinematic 3D, multi-style storytelling, trend research, hook scoring, retention feedback, native 1080x1920 rendering and technical MP4 quality checks. V5 adds GitHub Actions cloud rendering.",
+  "author": {
+    "name": "Artem Novitckii",
+    "url": "https://novitckii.com"
+  },
+  "homepage": "https://novitckii.com/resources/animation-skills/",
+  "repository": "https://github.com/artemnovitckii/claude-animation-skills",
+  "license": "MIT",
+  "keywords": [
+    "animation",
+    "hyperframes",
+    "instagram",
+    "kurzgesagt",
+    "low-poly",
+    "motion-graphics",
+    "reels",
+    "three.js",
+    "voxel",
+    "trend-research",
+    "retention",
+    "youtube-shorts",
+    "viral-research",
+    "premium-quality-control",
+    "github-actions",
+    "cloud-render"
+  ]
+}
