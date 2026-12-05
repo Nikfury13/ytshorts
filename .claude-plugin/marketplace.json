@@ -1,0 +1,15 @@
+{
+  "name": "claude-animation-skills",
+  "owner": {
+    "name": "Artem Novitckii",
+    "url": "https://novitckii.com"
+  },
+  "description": "V4 premium multi-style animation and YouTube Shorts production skills, with cinematic native 1080x1920 rendering, trend research, hook scoring, retention feedback and MP4 quality control.",
+  "plugins": [
+    {
+      "name": "animation-skills",
+      "source": "./",
+      "description": "Multi-style animation skills for YouTube Shorts and Reels, including cinematic 3D cartoon, stick-figure, vector, low-poly, voxel and data-visualization engines, plus autonomous /shorts production, research, retention feedback and technical MP4 QC. Includes hybrid cloud rendering on GitHub Actions."
+    }
+  ]
+}
