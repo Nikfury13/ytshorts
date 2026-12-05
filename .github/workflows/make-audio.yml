@@ -14,6 +14,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: make-audio-${{ inputs.job_id }}
@@ -88,10 +89,22 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -f "jobs/$JOB_ID/project"
-          if git diff --cached --quiet; then echo "nothing new to save"; exit 0; fi
-          git commit -m "audio: $JOB_ID"
-          git pull --rebase --autostash origin "$GITHUB_REF_NAME"
-          git push origin "HEAD:$GITHUB_REF_NAME"
+          if git diff --cached --quiet; then echo "nothing new to save"; else
+            git commit -m "audio: $JOB_ID"
+            git pull --rebase --autostash origin "$GITHUB_REF_NAME"
+            git push origin "HEAD:$GITHUB_REF_NAME"
+          fi
+
+      - name: Start the render automatically (lean mode)
+        shell: bash
+        env:
+          JOB_ID: ${{ inputs.job_id }}
+        run: |
+          if python3 -c "import json,sys;sys.exit(0 if json.load(open('jobs/$JOB_ID/job.json')).get('auto_render') else 1)"; then
+            sleep 5
+            gh workflow run cloud-render.yml --ref "$GITHUB_REF_NAME" -f job_id="$JOB_ID" -f stage=render
+            echo "render started for $JOB_ID" >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       - uses: actions/upload-artifact@v4
         if: always()

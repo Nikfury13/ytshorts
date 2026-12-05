@@ -27,6 +27,10 @@ def main(job_id):
     ov = jd / 'project'
     if ov.exists():
         shutil.copytree(ov, dst, dirs_exist_ok=True)
+    # lean mode: no hand-written audio.py, use the generic cue-driven one (reads project/cues.json)
+    lean = ROOT / spec['dir'] / 'lean' / 'audio_lean.py'
+    if spec['kind'] == 'canvas' and job.get('lean') and not (ov / 'audio.py').exists() and lean.exists():
+        shutil.copy(lean, dst / 'audio.py')
     if spec['kind'] == 'three':
         link = dst / 'node_modules'
         if link.exists() or link.is_symlink():
