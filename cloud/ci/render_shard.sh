@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Stage "render", one matrix shard. three: frames [SHARD_START,SHARD_END). canvas: shot ids SHARD_IDS.
+source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
+python3 "$ROOT/cloud/ci/build_project.py" "$JOB"
+cd "$BUILD"; mkdir -p "$OUT/shard"
+for try in 1 2; do
+  if [ "$KIND" = "three" ]; then
+    f="$OUT/shard/shard_$(printf %03d "$SHARD_I").mp4"
+    node render.mjs frames "$f" "$FPS" "$SHARD_START" "$SHARD_END" && break
+  else
+    mkdir -p seg && node "$ROOT/skills/stick-figure/engine/tools/render.js" segments "$SHARD_IDS" && cp seg/shot_??.mp4 "$OUT/shard/" && break
+  fi
+  echo "::warning::shard attempt $try failed"; [ $try = 2 ] && fail "shard $SHARD_I failed twice"; sleep 5
+done
+ls -la "$OUT/shard"
