@@ -1,4 +1,4 @@
 {
-  "repo": "OWNER/REPO",
-  "_note": "Put your GitHub repo here (the private repo that holds this plugin). The token is NEVER stored here: use the GH_TOKEN environment variable."
+  "repo": "Nikfury13/ytshorts",
+  "_note": "The GitHub repo that holds this plugin and runs the renders. The token is NEVER stored here: use the GH_TOKEN environment variable."
 }
