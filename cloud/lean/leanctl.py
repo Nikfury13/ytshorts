@@ -54,6 +54,11 @@ def cmd_go(a):
     git('config', 'user.name', 'lean', cwd=repo); git('config', 'user.email', 'lean@users.noreply.github.com', cwd=repo)
     git('add', '-f', 'jobs', cwd=repo); git('commit', '-m', f'lean job {jid}', cwd=repo); git('push', 'origin', 'HEAD', cwd=repo)
     shutil.rmtree(tmp, ignore_errors=True)
+    old = release(jid)                      # a stale release from an earlier attempt must never be mistaken for the new result
+    if old:
+        call(f"/repos/{REPO}/releases/{old['id']}", 'DELETE')
+        try: call(f'/repos/{REPO}/git/refs/tags/job-{jid}', 'DELETE')
+        except SystemExit: pass
     call(f'/repos/{REPO}/actions/workflows/make-audio.yml/dispatches', 'POST', {'ref': 'main', 'inputs': {'job_id': jid}})
     print(f'started. voice -> render -> MP4. When done: https://github.com/{REPO}/releases/tag/job-{jid}')
 
@@ -64,7 +69,7 @@ def release(jid):
 def runs(jid):
     out = []
     for wf in ('make-audio.yml', 'cloud-render.yml'):
-        for r in call(f'/repos/{REPO}/actions/workflows/{wf}/runs?per_page=8').get('workflow_runs', []):
+        for r in call(f'/repos/{REPO}/actions/workflows/{wf}/runs?per_page=15').get('workflow_runs', []):
             if jid in (r.get('display_title') or '') or jid in (r.get('name') or ''): out.append((wf, r))
     return sorted(out, key=lambda x: x[1]['created_at'])
 
@@ -73,7 +78,9 @@ def state(jid):
     rs = runs(jid)
     last = {}
     for wf, r in rs: last[wf] = r
-    if 'final.mp4' in assets and last.get('cloud-render.yml', {}).get('status') in (None, 'completed'): return 'done', assets, last
+    ma = last.get('make-audio.yml'); cr = last.get('cloud-render.yml')
+    fresh = 'final.mp4' in assets and ma and assets['final.mp4']['updated_at'] > ma['created_at'] and (not cr or cr['status'] == 'completed')
+    if fresh: return 'done', assets, last
     for wf, r in last.items():
         if r['status'] == 'completed' and r['conclusion'] not in ('success', 'skipped'): return 'failed', assets, last
     if 'make-audio.yml' in last and last['make-audio.yml']['status'] == 'completed' and 'cloud-render.yml' not in last:
@@ -107,17 +114,12 @@ def cmd_logs(a):
     s, assets, last = state(a.id)
     for wf, r in last.items():
         if r['status'] == 'completed' and r['conclusion'] not in ('success', 'skipped'):
-            jobs = call(f"/repos/{REPO}/actions/runs/{r['id']}/jobs").get('jobs', [])
-            for j in jobs:
+            for j in call(f"/repos/{REPO}/actions/runs/{r['id']}/jobs").get('jobs', []):
                 if j['conclusion'] == 'failure':
                     bad = [st['name'] for st in j['steps'] if st['conclusion'] == 'failure']
                     print(f"[{wf}] job '{j['name']}' failed at: {bad}")
-                    z = zipfile.ZipFile(io.BytesIO(call(f"/repos/{REPO}/actions/runs/{r['id']}/logs", raw=True)))
-                    for n in z.namelist():
-                        if j['name'].split(' (')[0] in n and '/' in n and any(b.split(' ')[0] in n or True for b in bad):
-                            lines = [l for l in z.read(n).decode(errors='replace').split('\n') if l.strip()]
-                            errs = [l for l in lines if re.search(r'error|Error|Traceback|failed|assert', l)]
-                            print(f'--- {n}'); print('\n'.join((errs[-12:] or lines[-12:]))[:2500]); break
+                    for an in call(f"/repos/{REPO}/check-runs/{j['id']}/annotations"):
+                        if an['annotation_level'] == 'failure' and 'exit code' not in an['message']: print('ERROR:', an['message'][:1500].replace('|', '\n  '))
             return
     print('no failed run found for', a.id)
 

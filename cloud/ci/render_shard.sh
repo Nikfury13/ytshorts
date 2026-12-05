@@ -8,7 +8,8 @@ for try in 1 2; do
     f="$OUT/shard/shard_$(printf %03d "$SHARD_I").mp4"
     node render.mjs frames "$f" "$FPS" "$SHARD_START" "$SHARD_END" && break
   else
-    mkdir -p seg && node "$ROOT/skills/stick-figure/engine/tools/render.js" segments "$SHARD_IDS" && cp seg/shot_??.mp4 "$OUT/shard/" && break
+    mkdir -p seg ../../../ci-logs 2>/dev/null; if node "$ROOT/skills/stick-figure/engine/tools/render.js" segments "$SHARD_IDS" > "$ROOT/ci-logs/node-$SHARD_I.txt" 2>&1 && cp seg/shot_??.mp4 "$OUT/shard/"; then cat "$ROOT/ci-logs/node-$SHARD_I.txt"; break; fi
+    cat "$ROOT/ci-logs/node-$SHARD_I.txt"; echo "::error::shots $SHARD_IDS failed: $(grep -vE '^\s*$' "$ROOT/ci-logs/node-$SHARD_I.txt" | tail -n 8 | tr '\n' '|' | cut -c1-1200)"
   fi
   echo "::warning::shard attempt $try failed"; [ $try = 2 ] && fail "shard $SHARD_I failed twice"; sleep 5
 done
