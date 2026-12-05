@@ -1,0 +1,23 @@
+{
+  "id": "no-poop-30-days-1205",
+  "engine": "zach-d-films",
+  "title": "no-poop-30-days-1205",
+  "fps": 30,
+  "voice": {
+    "mode": "kokoro",
+    "voice": "am_michael",
+    "speed": 0.95
+  },
+  "qc": {
+    "min_duration": 20,
+    "max_duration": 40
+  },
+  "frames_per_shard": 45,
+  "max_shards": 20,
+  "stills": [
+    2.4,
+    27.0,
+    30.4,
+    31.3
+  ]
+}
