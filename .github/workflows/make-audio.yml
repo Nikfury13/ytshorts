@@ -1,0 +1,102 @@
+name: make-audio
+run-name: "${{ inputs.job_id }} · voice + word timings"
+
+# One click: turns jobs/<job_id>/project/script.json into a voiceover (free Kokoro voice)
+# and word timings, then saves the results back into the same job folder on this branch.
+
+on:
+  workflow_dispatch:
+    inputs:
+      job_id:
+        description: "Job folder name inside jobs/ (example: cats-landing-1205)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: make-audio-${{ inputs.job_id }}
+  cancel-in-progress: true
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+
+jobs:
+  audio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the job folder
+        id: job
+        shell: bash
+        env:
+          JOB_ID: ${{ inputs.job_id }}
+        run: |
+          if ! [[ "$JOB_ID" =~ ^[a-z0-9][a-z0-9-]{2,60}$ ]]; then
+            echo "::error::Job name must be lowercase letters, digits and dashes (3 to 61 characters)"; exit 1
+          fi
+          [ -f "jobs/$JOB_ID/job.json" ] || { echo "::error::jobs/$JOB_ID/job.json not found on this branch. Upload the job folder first."; exit 1; }
+          [ -f "jobs/$JOB_ID/project/script.json" ] || { echo "::error::jobs/$JOB_ID/project/script.json not found."; exit 1; }
+          python3 - <<'PY'
+          import json, os
+          j = json.load(open(f"jobs/{os.environ['JOB_ID']}/job.json"))
+          if j.get("engine") != "stick-figure":
+              raise SystemExit("::error::make-audio supports engine 'stick-figure' only")
+          s = json.load(open(f"jobs/{os.environ['JOB_ID']}/project/script.json"))
+          if not isinstance(s, list) or not all(isinstance(x, str) for x in s):
+              raise SystemExit("::error::script.json must be a JSON list of sentences")
+          v = j.get("voice", {})
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write(f"mode={v.get('mode', 'kokoro')}\n")
+              f.write(f"name={v.get('voice', 'am_michael')}\n")
+              f.write(f"speed={v.get('speed', 1.12)}\n")
+          PY
+
+      - uses: ./.github/actions/setup-render
+        with: { voice: "true" }
+
+      - name: Voice and word timings
+        shell: bash
+        env:
+          JOB_ID: ${{ inputs.job_id }}
+          KIND: canvas
+          VOICE_MODE: ${{ steps.job.outputs.mode }}
+          VOICE_NAME: ${{ steps.job.outputs.name }}
+          VOICE_SPEED: ${{ steps.job.outputs.speed }}
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+        run: |
+          mkdir -p ci-logs
+          bash cloud/ci/audio.sh 2>&1 | tee -a ci-logs/audio.txt
+
+      - name: Save results into the job folder
+        shell: bash
+        env:
+          JOB_ID: ${{ inputs.job_id }}
+        run: |
+          python3 -m zipfile -e out/audio-out.zip "jobs/$JOB_ID/project"
+          {
+            echo "### Voice ready: $JOB_ID"
+            echo '```json'
+            cat "jobs/$JOB_ID/project/audio_report.json"
+            echo
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f "jobs/$JOB_ID/project"
+          if git diff --cached --quiet; then echo "nothing new to save"; exit 0; fi
+          git commit -m "audio: $JOB_ID"
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: log-audio
+          path: ci-logs
+          retention-days: 3
+          if-no-files-found: ignore
