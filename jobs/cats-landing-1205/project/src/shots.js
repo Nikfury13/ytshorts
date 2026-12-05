@@ -98,8 +98,8 @@ function shot1({ makeStage }) {
       dust.update(t - TL);
       const lookY = 0.34 + 0.65 * (y - 0.29);
       const s = shake(t, 0.8);
-      place(c, [0.35 + s[0], lookY + 0.12 + s[1], 3.0], [0.0, lookY, 0]);
-      return { dof: { focus: 3.0, aperture: 0.002, maxblur: 0.006 }, bloom: 0.35 };
+      place(c, [0.3 + s[0], lookY + 0.12 + s[1], 3.5], [0.05, lookY, 0]);
+      return { dof: { focus: 3.5, aperture: 0.002, maxblur: 0.006 }, bloom: 0.35 };
     },
   };
 }
@@ -131,13 +131,13 @@ function shot2({ makeStage }) {
       cat.pose({ F, B, fl, bl, bend, tail: [wag, 0.1 * Math.sin(t * 5)], tailScale });
       // "?" over the tail, then it is gone
       const qa = t < TP ? clamp(range(t, 0.05, 0.3)) : 0;
-      q.material.opacity = qa; q.position.set(-0.38, Y + 0.68 + 0.03 * Math.sin(t * 6), 0);
+      q.material.opacity = qa; q.position.set(-0.4, Y + 0.55 + 0.03 * Math.sin(t * 6), 0);
       ringG.position.set(-0.42, Y + 0.3, 0.02);
       ringG.material.opacity = t < TP ? 0.25 + 0.2 * Math.sin(t * 9) : 0; ringG.scale.setScalar(0.3);
       pop.position.set(-0.22, Y + 0.02, 0); pop.update(t - TP);
       const k = smooth(range(t, 0.9, 1.6));
-      const P = [lerp(-1.4, 0.3, k), lerp(1.35, Y + 0.12, k), lerp(1.8, 2.7, k)];
-      const L = [lerp(-0.2, 0.0, k), lerp(0.98, Y - 0.08, k), 0];
+      const P = [lerp(-1.7, 0.3, k), lerp(1.35, Y + 0.12, k), lerp(2.3, 3.3, k)];
+      const L = [lerp(-0.1, 0.05, k), lerp(0.98, Y - 0.08, k), 0];
       const s = shake(t, 0.7);
       place(c, [P[0] + s[0], P[1] + s[1], P[2]], L);
       return { dof: { focus: Math.hypot(P[0], P[2]), aperture: 0.002, maxblur: 0.006 }, bloom: 0.4 };
@@ -168,11 +168,11 @@ function shot3({ makeStage }) {
       const ap = 1 + 0.12 * Math.sin(t * 9) * (t > 2.7 ? 1 : 0);
       arrow.visible = ak > 0.01;
       arrow.scale.setScalar(ak * ap);
-      arrow.position.set(0.74, Y - 0.34 + 0.18 * (1 - ak) , 0.12);
+      arrow.position.set(0.7, Y - 0.3 + 0.18 * (1 - ak), 0.1);
       const k = easeInOut(range(t, 0, 3.28));
       const s = shake(t, 0.6);
-      place(c, [lerp(1.15, 0.95, k) + s[0], lerp(1.12, 1.05, k) + s[1], lerp(1.75, 1.5, k)], [0.42, Y - 0.1, 0.02]);
-      return { dof: { focus: Math.hypot(lerp(1.15, 0.95, k) - 0.36, lerp(1.75, 1.5, k)), aperture: 0.004, maxblur: 0.01 }, bloom: 0.55 };
+      place(c, [lerp(1.4, 1.2, k) + s[0], lerp(1.12, 1.05, k) + s[1], lerp(2.3, 2.0, k)], [0.32, Y - 0.04, 0.02]);
+      return { dof: { focus: Math.hypot(lerp(1.15, 0.95, k) - 0.36, lerp(1.75, 1.5, k)), aperture: 0.003, maxblur: 0.008 }, bloom: 0.55 };
     },
   };
 }
@@ -193,9 +193,9 @@ function shot4({ makeStage }) {
       const yaw = 0.4 * Math.sin((t - 0.5) * 1.7 + 1.0) * amp;
       cat.pose({ F: PI, B: PI, fl: NEUT, bl: NEUT, bend, yaw, tail: [0.3 * Math.sin(t * 2.2), 0.1], xray: xr, look: [0.6, 0] });
       const k = easeInOut(range(t, 0, 3.68));
-      const d = lerp(3.0, 2.5, k);
+      const d = lerp(3.6, 3.2, k);
       const s = shake(t, 0.5);
-      place(c, [0.05 + s[0], Y + 0.04 + s[1], d], [-0.02, Y - 0.04, 0]);
+      place(c, [0.05 + s[0], Y + 0.04 + s[1], d], [-0.03, Y - 0.04, 0]);
       return { dof: { focus: d, aperture: 0.0015, maxblur: 0.006 }, bloom: 0.45 };
     },
   };
@@ -269,8 +269,8 @@ function shot7({ makeStage }) {
       cat.pose({ F: rp.F, B: rp.B, fl: rp.fl, bl: rp.bl, bend: rp.bend, tail: [0.3 * Math.sin(t * 8), 0.1] });
       const s = shake(t, 1.4, 3);
       const ang = lerp(0.1, 0.55, easeInOut(range(t, 0, 2.32)));
-      const d = lerp(3.0, 2.5, range(t, 0, 2.32));
-      place(c, [Math.sin(ang) * d + s[0], Y - 0.05 + s[1], Math.cos(ang) * d], [0, Y - 0.1, 0]);
+      const d = lerp(3.4, 2.9, range(t, 0, 2.32));
+      place(c, [Math.sin(ang) * d + s[0], Y - 0.05 + s[1], Math.cos(ang) * d], [0.05, Y - 0.1, 0]);
       return { dof: { focus: d, aperture: 0.002, maxblur: 0.006 }, bloom: 0.45 };
     },
   };
@@ -304,7 +304,7 @@ function shot8({ makeStage }) {
       dust.update(t - TL);
       const lookY = lerp(0.55, 0.22, smooth(range(t, 0, TL + 0.3)));
       const s = shake(t, 0.5);
-      place(c, [lerp(0.7, 0.9, smooth(range(t, 0, 3.25))) + s[0], lookY + 0.2 + s[1], 2.7], [0.0, lookY, 0]);
+      place(c, [lerp(0.2, 0.6, smooth(range(t, 0, 3.25))) + s[0], lookY + 0.2 + s[1], 3.1], [0.05, lookY, 0]);
       return { dof: { focus: 2.7, aperture: 0.002, maxblur: 0.006 }, bloom: 0.35 };
     },
   };

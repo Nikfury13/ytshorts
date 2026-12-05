@@ -33,7 +33,7 @@ export function makeCat() {
   back.add(ell(0.145, 1.15, 0.7, 0.88, M.belly, [-0.12, -0.045, 0]));
   const ring = (group, cx, semi, x) => {
     const u = (x - cx) / semi;
-    const r = 0.133 * Math.sqrt(Math.max(0.05, 1 - u * u)) + 0.004;
+    const r = 0.133 * Math.sqrt(Math.max(0.05, 1 - u * u)) - 0.002;
     const m = new THREE.Mesh(new THREE.TorusGeometry(r, 0.011, 8, 40), M.dark);
     m.rotation.y = Math.PI / 2; m.position.set(x, 0, 0); group.add(m);
   };
