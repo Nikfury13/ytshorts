@@ -1,0 +1,17 @@
+{
+ "id": "afterdark-p1-1205",
+ "engine": "zach-d-films",
+ "title": "AFTER DARK: SURVIVE THE NIGHT - Part 1: Something Is Behind You",
+ "fps": 30,
+ "voice": {
+  "mode": "kokoro",
+  "voice": "am_michael",
+  "speed": 1.15
+ },
+ "qc": {
+  "min_duration": 38,
+  "max_duration": 42
+ },
+ "frames_per_shard": 45,
+ "max_shards": 20
+}
