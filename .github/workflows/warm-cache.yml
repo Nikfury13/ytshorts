@@ -1,0 +1,21 @@
+name: warm-cache
+# Caches are only shared from the default branch. This fills them (node modules, Chromium, ~1 GB voice models)
+# so every job branch restores them in seconds. Runs on setup changes, weekly, or by hand.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["kit/**", ".github/actions/**"]
+  schedule:
+    - cron: "17 4 * * 1"
+permissions:
+  contents: read
+jobs:
+  warm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-render
+        with:
+          voice: "true"
