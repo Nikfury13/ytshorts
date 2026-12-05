@@ -1,0 +1,9 @@
+{
+  "id": "cats-landing-1205",
+  "engine": "stick-figure",
+  "title": "Why do cats always land on their feet?",
+  "fps": 30,
+  "voice": { "mode": "kokoro", "voice": "am_michael", "speed": 1.12 },
+  "qc": { "min_duration": 38, "max_duration": 48 },
+  "shards": 8
+}
