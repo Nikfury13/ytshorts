@@ -128,6 +128,14 @@ jobs:
           SHARD_END: ${{ matrix.shard.end }}
           SHARD_IDS: ${{ matrix.shard.ids }}
         run: bash cloud/ci/render_shard.sh 2>&1 | tee -a ci-logs/shard-${{ matrix.shard.i }}.txt
+      - name: failure log to the release (readable without a browser)
+        if: failure()
+        shell: bash
+        run: |
+          tag="job-${{ needs.plan.outputs.job_id }}"
+          gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --title "$tag" --notes "cloud-render outputs" --target "$GITHUB_SHA" || true
+          { echo "== ci-logs"; ls -la ci-logs 2>&1; for f in ci-logs/*.txt; do echo "== $f"; tail -c 6000 "$f"; done; } > "shard-${{ matrix.shard.i }}.log.txt" 2>&1
+          gh release upload "$tag" "shard-${{ matrix.shard.i }}.log.txt" --clobber || true
       - uses: actions/upload-artifact@v4
         with: { name: "shard-${{ matrix.shard.i }}", path: out/shard, retention-days: 1 }
       - uses: actions/upload-artifact@v4

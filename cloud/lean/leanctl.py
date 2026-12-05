@@ -120,6 +120,11 @@ def cmd_logs(a):
                     print(f"[{wf}] job '{j['name']}' failed at: {bad}")
                     for an in call(f"/repos/{REPO}/check-runs/{j['id']}/annotations"):
                         if an['annotation_level'] == 'failure' and 'exit code' not in an['message']: print('ERROR:', an['message'][:1500].replace('|', '\n  '))
+            rel = release(a.id) or {}
+            for x in rel.get('assets', []):
+                if re.fullmatch(r'shard-\d+\.log\.txt', x['name']) or x['name'] in ('render.log.txt', 'audio.log.txt'):
+                    t = urllib.request.urlopen(urllib.request.Request(x['url'], headers={'Authorization': f'Bearer {TOKEN}', 'Accept': 'application/octet-stream'}), timeout=60).read().decode(errors='replace')
+                    if x['name'].startswith('shard-') or len(t) > 40: print('---', x['name']); print(t[-2500:]); break
             return
     print('no failed run found for', a.id)
 
