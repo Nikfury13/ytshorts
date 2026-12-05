@@ -62,7 +62,7 @@ jobs:
       - uses: ./.github/actions/setup-render
         with: { voice: "true" }
       - env: { JOB_ID: "${{ needs.plan.outputs.job_id }}" }
-        run: bash cloud/ci/smoke.sh 2>&1 | tee -a ci-logs/smoke.txt
+        run: mkdir -p ci-logs && bash cloud/ci/smoke.sh 2>&1 | tee -a ci-logs/smoke.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: log-smoke, path: ci-logs, retention-days: 3, if-no-files-found: ignore }
@@ -83,7 +83,7 @@ jobs:
           VOICE_NAME: ${{ needs.plan.outputs.voice_name }}
           VOICE_SPEED: ${{ needs.plan.outputs.voice_speed }}
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
-        run: bash cloud/ci/audio.sh 2>&1 | tee -a ci-logs/audio.txt
+        run: mkdir -p ci-logs && bash cloud/ci/audio.sh 2>&1 | tee -a ci-logs/audio.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: log-audio, path: ci-logs, retention-days: 3, if-no-files-found: ignore }
@@ -101,7 +101,7 @@ jobs:
           KIND: ${{ needs.plan.outputs.kind }}
           ENGINE: ${{ needs.plan.outputs.engine }}
           STILLS: ${{ needs.plan.outputs.stills }}
-        run: bash cloud/ci/stills.sh 2>&1 | tee -a ci-logs/stills.txt
+        run: mkdir -p ci-logs && bash cloud/ci/stills.sh 2>&1 | tee -a ci-logs/stills.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: log-stills, path: ci-logs, retention-days: 3, if-no-files-found: ignore }
@@ -127,7 +127,7 @@ jobs:
           SHARD_START: ${{ matrix.shard.start }}
           SHARD_END: ${{ matrix.shard.end }}
           SHARD_IDS: ${{ matrix.shard.ids }}
-        run: bash cloud/ci/render_shard.sh 2>&1 | tee -a ci-logs/shard-${{ matrix.shard.i }}.txt
+        run: mkdir -p ci-logs && bash cloud/ci/render_shard.sh 2>&1 | tee -a ci-logs/shard-${{ matrix.shard.i }}.txt
       - uses: actions/upload-artifact@v4
         with: { name: "shard-${{ matrix.shard.i }}", path: out/shard, retention-days: 1 }
       - uses: actions/upload-artifact@v4
@@ -152,7 +152,7 @@ jobs:
           N_SHOTS: ${{ needs.plan.outputs.n_shots }}
           QC_MIN: ${{ needs.plan.outputs.qc_min }}
           QC_MAX: ${{ needs.plan.outputs.qc_max }}
-        run: bash cloud/ci/assemble.sh 2>&1 | tee -a ci-logs/assemble.txt
+        run: mkdir -p ci-logs && bash cloud/ci/assemble.sh 2>&1 | tee -a ci-logs/assemble.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: log-assemble, path: ci-logs, retention-days: 3, if-no-files-found: ignore }
@@ -168,7 +168,7 @@ jobs:
       - env:
           JOB_ID: ${{ needs.plan.outputs.job_id }}
           ENGINE: ${{ needs.plan.outputs.engine }}
-        run: bash cloud/ci/quick.sh 2>&1 | tee -a ci-logs/quick.txt
+        run: mkdir -p ci-logs && bash cloud/ci/quick.sh 2>&1 | tee -a ci-logs/quick.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: log-quick, path: ci-logs, retention-days: 3, if-no-files-found: ignore }
