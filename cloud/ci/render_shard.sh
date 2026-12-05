@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Stage "render", one matrix shard. three: frames [SHARD_START,SHARD_END). canvas: shot ids SHARD_IDS.
 source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
+trap 'echo "::error::render_shard.sh line $LINENO failed: $BASH_COMMAND"' ERR
 python3 "$ROOT/cloud/ci/build_project.py" "$JOB"
 cd "$BUILD"; mkdir -p "$OUT/shard"
 for try in 1 2; do
