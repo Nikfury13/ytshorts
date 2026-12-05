@@ -1,0 +1,17 @@
+{
+  "id": "earth-spin-energy-1205",
+  "engine": "zach-d-films",
+  "title": "earth-spin-energy-1205",
+  "fps": 30,
+  "voice": {
+    "mode": "kokoro",
+    "voice": "am_michael",
+    "speed": 1.12
+  },
+  "qc": {
+    "min_duration": 20,
+    "max_duration": 40
+  },
+  "frames_per_shard": 45,
+  "max_shards": 20
+}
